@@ -128,7 +128,7 @@ export const guardedLookup: net.LookupFunction = (hostname, options, callback) =
 };
 
 let dispatcher: Dispatcher | undefined;
-function getDispatcher(): Dispatcher {
+export function getDispatcher(): Dispatcher {
   // Behind a corporate/dev proxy, the proxy makes the connection; the DNS check in
   // assertSafeUrl still runs for every hop.
   const proxied = process.env.HTTPS_PROXY || process.env.https_proxy || process.env.HTTP_PROXY || process.env.http_proxy;

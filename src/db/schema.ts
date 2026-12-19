@@ -1,7 +1,7 @@
 /**
  * Core data model for GrowLoop.
- * Auth tables (users, sessions, accounts) are added by Better Auth in Phase 2;
- * `ownerId` / `userId` columns here reference those user ids.
+ * Auth tables (users, sessions, accounts, verifications) follow Better Auth's
+ * core schema; `ownerId` / `userId` columns elsewhere reference `users.id`.
  */
 import {
   boolean,
@@ -23,7 +23,7 @@ const timestamps = {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 };
 
-export const planEnum = pgEnum("plan", ["trial", "starter", "growth", "agency"]);
+export const planEnum = pgEnum("plan", ["free", "trial", "starter", "growth", "agency"]);
 export const memberRoleEnum = pgEnum("member_role", ["owner", "admin", "editor", "viewer"]);
 export const articleStatusEnum = pgEnum("article_status", [
   "planned",
@@ -46,16 +46,76 @@ export const aiModelEnum = pgEnum("ai_model", ["chatgpt", "gemini", "claude", "p
 export const backlinkStatusEnum = pgEnum("backlink_status", ["active", "lost", "broken"]);
 export const cmsEnum = pgEnum("cms", ["wordpress", "webflow", "shopify", "ghost", "webhook"]);
 
+// ── Auth (Better Auth core schema, plural table names) ─────────────────
+export const users = pgTable("users", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  ...timestamps,
+});
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    ...timestamps,
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+export const accounts = pgTable(
+  "accounts",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    ...timestamps,
+  },
+  (t) => [index("accounts_user_idx").on(t.userId)],
+);
+
+export const verifications = pgTable(
+  "verifications",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    ...timestamps,
+  },
+  (t) => [index("verifications_identifier_idx").on(t.identifier)],
+);
+
 // ── Workspaces and billing ─────────────────────────────────────────────
 export const workspaces = pgTable("workspaces", {
   id: id(),
   name: text("name").notNull(),
   slug: text("slug").notNull().unique(),
-  ownerId: text("owner_id").notNull(),
+  ownerId: text("owner_id").notNull().references(() => users.id, { onDelete: "cascade" }),
   plan: planEnum("plan").notNull().default("trial"),
   trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
   stripeCustomerId: text("stripe_customer_id"),
   stripeSubscriptionId: text("stripe_subscription_id"),
+  /** Stripe's subscription status (active, trialing, past_due, canceled, ...). Null until a checkout completes. */
+  subscriptionStatus: text("subscription_status"),
+  billingInterval: text("billing_interval"), // month | year
+  currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+  cancelAtPeriodEnd: boolean("cancel_at_period_end").notNull().default(false),
   ...timestamps,
 });
 
@@ -64,7 +124,7 @@ export const workspaceMembers = pgTable(
   {
     id: id(),
     workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
-    userId: text("user_id").notNull(),
+    userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
     role: memberRoleEnum("role").notNull().default("editor"),
     ...timestamps,
   },
@@ -89,6 +149,8 @@ export const sites = pgTable("sites", {
   }>(),
   writingDays: jsonb("writing_days").$type<number[]>().default([1, 2, 3, 4, 5]),
   autoPublish: boolean("auto_publish").notNull().default(false),
+  /** 0 = just added, counts up through the onboarding steps; onboardedAt marks completion. */
+  onboardingStep: integer("onboarding_step").notNull().default(0),
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   ...timestamps,
 });
@@ -124,6 +186,14 @@ export const keywords = pgTable(
     intent: searchIntentEnum("intent"),
     cluster: text("cluster"),
     tracked: boolean("tracked").notNull().default(false),
+    /** Where the phrase came from: manual, ai, dataforseo. */
+    source: text("source").notNull().default("manual"),
+    /** Where volume/difficulty/cpc came from (dataforseo), null when we have no real metrics. */
+    metricsSource: text("metrics_source"),
+    metricsUpdatedAt: timestamp("metrics_updated_at", { withTimezone: true }),
+    /** rules = GrowLoop's own keyword-pattern classifier; dataforseo = provider data. */
+    intentSource: text("intent_source"),
+    notes: text("notes"),
     ...timestamps,
   },
   (t) => [uniqueIndex("keyword_site_phrase").on(t.siteId, t.phrase)],
@@ -157,6 +227,8 @@ export const articles = pgTable(
     metaTitle: text("meta_title"),
     metaDescription: text("meta_description"),
     contentHtml: text("content_html"),
+    contentMarkdown: text("content_markdown"),
+    outline: jsonb("outline").$type<{ heading: string; points: string[] }[]>(),
     contentJson: jsonb("content_json"),
     coverImageUrl: text("cover_image_url"),
     schemaJsonLd: jsonb("schema_json_ld"),
@@ -164,6 +236,11 @@ export const articles = pgTable(
     wordCount: integer("word_count"),
     publishedUrl: text("published_url"),
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    /** Which model wrote it, e.g. anthropic:claude-opus-5-5. Null for hand-written articles. */
+    generatedBy: text("generated_by"),
+    externalId: text("external_id"),
+    publishTarget: text("publish_target"),
+    publishError: text("publish_error"),
     ...timestamps,
   },
   (t) => [index("article_site_planned").on(t.siteId, t.plannedFor)],
@@ -180,6 +257,10 @@ export const audits = pgTable("audits", {
   pagesAudited: integer("pages_audited").notNull().default(0),
   crawlerFiles: jsonb("crawler_files").$type<{ robots?: boolean; sitemap?: boolean; llms?: boolean }>(),
   shareToken: text("share_token").unique(),
+  url: text("url"),
+  /** The full report as shown in the app and exported. */
+  report: jsonb("report"),
+  error: text("error"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
   finishedAt: timestamp("finished_at", { withTimezone: true }),
 });
@@ -216,6 +297,8 @@ export const aiPromptRuns = pgTable(
     sentiment: real("sentiment"), // -1..1
     brands: jsonb("brands").$type<{ name: string; position: number; sentiment?: number }[]>().default([]),
     citations: jsonb("citations").$type<{ url: string; domain: string; own: boolean }[]>().default([]),
+    /** The exact provider model used, e.g. claude-opus-5-5 or sonar. */
+    providerModel: text("provider_model"),
     ranAt: timestamp("ran_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index("prompt_run_time").on(t.promptId, t.ranAt)],
@@ -235,6 +318,11 @@ export const backlinks = pgTable(
     nofollow: boolean("nofollow").notNull().default(false),
     spamScore: integer("spam_score"),
     status: backlinkStatusEnum("status").notNull().default("active"),
+    /** Null until GrowLoop has visited the linking page at least once. */
+    lastCheckedAt: timestamp("last_checked_at", { withTimezone: true }),
+    lastHttpStatus: integer("last_http_status"),
+    checkDetail: text("check_detail"),
+    notes: text("notes"),
     firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -265,3 +353,23 @@ export const activities = pgTable(
   },
   (t) => [index("activity_site_time").on(t.siteId, t.createdAt)],
 );
+
+// ── Usage metering (plan limits) ───────────────────────────────────────
+export const usageEvents = pgTable(
+  "usage_events",
+  {
+    id: id(),
+    workspaceId: uuid("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+    kind: text("kind").notNull(), // article.generated, audit.run, keywords.research, prompt.run
+    quantity: integer("quantity").notNull().default(1),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("usage_workspace_kind_time").on(t.workspaceId, t.kind, t.createdAt)],
+);
+
+// ── Rate limiting (shared across server instances) ─────────────────────
+export const rateLimits = pgTable("rate_limits", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull().default(0),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull().defaultNow(),
+});

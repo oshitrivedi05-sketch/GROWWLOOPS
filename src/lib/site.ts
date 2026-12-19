@@ -29,7 +29,7 @@ export const site = {
   name: "GrowLoop",
   tagline: "Grow organic traffic from Google and AI search.",
   description:
-    "GrowLoop plans, writes and publishes search-ready content, audits your site, tracks keywords and shows when ChatGPT, Gemini and Claude recommend you.",
+    "GrowLoop plans, writes and publishes search-ready content, audits your site, tracks keywords and shows when ChatGPT, Claude and Perplexity recommend you.",
   url: resolveSiteUrl(),
   supportEmail: "support@growloop.example",
 } as const;

@@ -23,7 +23,7 @@ import { UrlForm } from "@/components/marketing/url-form";
 import { site } from "@/lib/site";
 import { TRIAL_DAYS } from "@/lib/pricing";
 
-const integrations = ["WordPress", "Shopify", "Webflow", "Ghost", "Wix", "Framer", "Custom API"];
+const integrations = ["WordPress", "Webhooks", "Zapier", "Make", "Custom API"];
 
 const steps = [
   {
@@ -50,14 +50,14 @@ const features = [
   {
     icon: FileText,
     title: "Articles that sound like you",
-    body: "Researched, sourced long-form posts in your brand voice, with images, FAQs, internal links and schema built in.",
+    body: "Long-form posts in your brand voice, with an outline, meta tags and FAQs, written by Claude and checked before you publish.",
     wide: true,
   },
-  { icon: CalendarCheck, title: "A content plan made for your site", body: "A rolling 30-day calendar built from what already ranks and gets cited in your niche." },
-  { icon: Send, title: "Publish without lifting a finger", body: "Drafts, scheduled or auto-published to WordPress, Shopify, Webflow, Ghost and more." },
-  { icon: Search, title: "Keyword research and tracking", body: "Volume, difficulty and intent for every idea, plus daily positions for the ones you track." },
-  { icon: Wrench, title: "Fix what blocks your rankings", body: "Weekly audits for meta tags, headings, schema, speed, robots, sitemap and llms.txt, with copy-ready fixes." },
-  { icon: Link2, title: "Backlinks, managed", body: "Track new and lost links, flag risky domains and work an outreach list built from pages AI already trusts." },
+  { icon: CalendarCheck, title: "A content plan made for your site", body: "A calendar of planned, scheduled and published articles for every site you manage." },
+  { icon: Send, title: "Publish without lifting a finger", body: "Publish to WordPress in one click, or send articles to any CMS with a signed webhook." },
+  { icon: Search, title: "Keyword research and tracking", body: "Keyword ideas with intent, plus real search volume and difficulty when a DataForSEO account is connected." },
+  { icon: Wrench, title: "Fix what blocks your rankings", body: "Audits for meta tags, headings, schema, speed, robots, sitemap and llms.txt, with copy-ready fixes." },
+  { icon: Link2, title: "Backlinks, managed", body: "Import the links you have, then GrowLoop checks each one and flags lost, broken and nofollow links." },
   {
     icon: Bot,
     title: "Know when AI recommends you",

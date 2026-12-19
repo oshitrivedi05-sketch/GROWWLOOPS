@@ -18,8 +18,8 @@ const rows: [string, (p: (typeof plans)[number]) => string][] = [
   ["AI articles / month", (p) => fmt(p.limits.articlesPerMonth)],
   ["Tracked keywords", (p) => fmt(p.limits.trackedKeywords)],
   ["AI prompts tracked", (p) => fmt(p.limits.aiPrompts)],
-  ["Audited pages / week", (p) => fmt(p.limits.auditPages)],
-  ["Team seats", (p) => fmt(p.limits.seats)],
+  ["Site audits / month", (p) => fmt(p.limits.auditsPerMonth)],
+  ["AI answer checks / month", (p) => fmt(p.limits.promptRunsPerMonth)],
 ];
 
 const pricingFaqs = faqs.filter((f) => /cancel|review|publish/i.test(f.q));

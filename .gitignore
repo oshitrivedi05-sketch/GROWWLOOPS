@@ -40,3 +40,8 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 !.env.example
+.neon
+
+# local working copies and backups (not source)
+_backups/
+_updates/

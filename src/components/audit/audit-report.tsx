@@ -5,6 +5,7 @@ import { AlertTriangle, Check, ChevronDown, CircleAlert, Info, X } from "lucide-
 import { Badge, Card } from "@/components/ui";
 import { CATEGORY_LABELS, type AuditReport, type Category, type Severity } from "@/lib/audit-report";
 import { cn } from "@/lib/utils";
+import { AuditExport } from "./audit-export";
 
 const SEVERITY: Record<Severity, { label: string; tone: "danger" | "warning" | "info"; icon: typeof CircleAlert }> = {
   high: { label: "High", tone: "danger", icon: CircleAlert },
@@ -29,6 +30,9 @@ export function AuditReportView({ report }: { report: AuditReport }) {
           {report.stats.pagesAudited} pages in {(report.stats.durationMs / 1000).toFixed(1)} s
         </p>
         <h2 className="break-all text-2xl font-extrabold tracking-tight">{report.finalUrl}</h2>
+        <div className="mt-2">
+          <AuditExport report={report} />
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -12,19 +12,19 @@ export const faqs = [
   },
   {
     q: "Will search engines penalize AI-written articles?",
-    a: `Search engines reward helpful, original content regardless of how it was produced. ${site.name} researches every topic, cites sources, writes in your brand voice and gives each draft a quality score so you can review before anything goes live.`,
+    a: `Search engines reward helpful, original content regardless of how it was produced. ${site.name} writes in your brand voice, never invents statistics or quotes, and runs an SEO checklist on each draft so you can review before anything goes live.`,
   },
   {
     q: "Can I review articles before they are published?",
-    a: "Yes. Auto-publishing is off by default. Every article lands as a draft you can edit, regenerate or schedule. Turn on auto-publish once you trust the output.",
+    a: "Yes. Every article lands as a draft you can edit, regenerate or schedule. Nothing is published until you press Publish.",
   },
   {
     q: "Which website platforms can I publish to?",
-    a: "WordPress, Webflow, Shopify and Ghost out of the box, plus a webhook for any other CMS or custom stack.",
+    a: "WordPress directly, plus a signed webhook for any other CMS, Zapier, Make or a custom stack.",
   },
   {
     q: "How do you build backlinks?",
-    a: `We don't run link schemes. ${site.name} monitors your backlink profile, flags lost and risky links, and finds real opportunities, such as pages AI assistants already cite in your category, then tracks your outreach to them.`,
+    a: `We don't run link schemes. ${site.name} monitors the backlinks you import, checks that each one is still live, and flags lost, broken and nofollow links.`,
   },
   {
     q: "Can I cancel anytime?",

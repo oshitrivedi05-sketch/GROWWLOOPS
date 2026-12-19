@@ -8,6 +8,20 @@
       "when": 1797531521509,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797609096028,
+      "tag": "0001_auth",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797688398110,
+      "tag": "0002_platform",
+      "breakpoints": true
     }
   ]
 }

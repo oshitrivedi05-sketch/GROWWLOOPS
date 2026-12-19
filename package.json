@@ -16,6 +16,9 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@neon/config": "^1.18.1",
+    "@neon/env": "^2.1.30",
     "better-auth": "^1.7.30",
     "cheerio": "^1.2.0",
     "class-variance-authority": "^0.7.1",
