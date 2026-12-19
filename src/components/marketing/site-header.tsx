@@ -11,6 +11,7 @@ export const navLinks = [
   { href: "/#features", label: "Features" },
   { href: "/#how-it-works", label: "How it works" },
   { href: "/#ai-visibility", label: "AI visibility" },
+  { href: "/audit", label: "Free audit" },
   { href: "/pricing", label: "Pricing" },
   { href: "/#faq", label: "FAQ" },
 ];

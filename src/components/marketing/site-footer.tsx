@@ -8,7 +8,7 @@ const columns = [
     links: [
       ["AI content", "/#features"],
       ["Keyword tracking", "/#features"],
-      ["Site audits", "/#features"],
+      ["Free site audit", "/audit"],
       ["AI visibility", "/#ai-visibility"],
       ["Pricing", "/pricing"],
     ],
